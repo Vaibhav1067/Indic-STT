@@ -1,5 +1,6 @@
 > The weights are stored in the following path and these types of files are present:
 > .onnx
+> .weight
 > .bias
 > .ts
 
