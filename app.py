@@ -58,10 +58,10 @@ async def load_model():
 
     try:
         sys.path.insert(0, model_path)
-        from model_onnx import IndicASRModel, IndicASRConfig
+        from model_onnx import AvaModel, AvaConfig
 
-        config = IndicASRConfig(ts_folder=model_path)
-        model = IndicASRModel(config)
+        config = AvaConfig(ts_folder=model_path)
+        model = AvaModel(config)
         model = model.to(device).eval().float()
 
     except Exception as e:

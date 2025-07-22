@@ -84,7 +84,7 @@
 
                 if (data.status === 'success') {
                     document.getElementById('transcription').textContent = data.transcription;
-                    document.getElementById('latency').textContent = `Inference: ${data.latency_ms}ms`;
+                    document.getElementById('latency').textContent = `Inference: ${data.latency_ms} ms`;
                     result.className = 'mt-8 p-6 border-2 border-gray-200 bg-gray-50';
                 } else {
                     document.getElementById('transcription').textContent = data.error;

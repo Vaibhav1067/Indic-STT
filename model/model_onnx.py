@@ -4,9 +4,8 @@ import os
 import numpy as np
 import json
 import onnxruntime as ort
-from huggingface_hub import snapshot_download
 
-class IndicASRConfig(PretrainedConfig):
+class AvaConfig(PretrainedConfig):
     model_type = "iasr"
     
     def __init__(self, ts_folder: str = "path", BLANK_ID: int = 256, RNNT_MAX_SYMBOLS: int = 10,
@@ -19,8 +18,8 @@ class IndicASRConfig(PretrainedConfig):
         self.PRED_RNN_HIDDEN_DIM = PRED_RNN_HIDDEN_DIM
         self.SOS = SOS
 
-class IndicASRModel(PreTrainedModel):
-    config_class = IndicASRConfig
+class AvaModel(PreTrainedModel):
+    config_class = AvaConfig
 
     def __init__(self, config):
         super().__init__(config)
@@ -117,23 +116,9 @@ class IndicASRModel(PreTrainedModel):
         pred_text = ''.join([self.vocab[lang][x] for x in hyp if x != self.config.SOS]).replace('▁',' ').strip()
         return pred_text
 
-    @classmethod
-    def from_pretrained(cls,
-        pretrained_model_name_or_path,
-        *,
-        force_download=False,
-        resume_download=None,
-        proxies=None,
-        token=None,
-        cache_dir=None,
-        local_files_only=False,
-        revision=None, **kwargs):
-        loc = snapshot_download(repo_id=pretrained_model_name_or_path, token=token)
-        return cls(IndicASRConfig(ts_folder=loc, **kwargs))
-
 if __name__ == '__main__':
     from transformers import AutoConfig, AutoModel
 
     # Register the model so it can be used with AutoModel
-    AutoConfig.register("iasr", IndicASRConfig)
-    AutoModel.register(IndicASRConfig, IndicASRModel)
+    AutoConfig.register("iasr", AvaConfig)
+    AutoModel.register(AvaConfig, AvaModel)

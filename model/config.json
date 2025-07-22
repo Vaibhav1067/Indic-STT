@@ -1,7 +1,7 @@
 {
     "auto_map": {
-    "AutoConfig": "model_onnx.IndicASRConfig",
-    "AutoModel": "model_onnx.IndicASRModel"
+    "AutoConfig": "model_onnx.AvaConfig",
+    "AutoModel": "model_onnx.AvaModel"
     },
     "BLANK_ID": 256,
     "RNNT_MAX_SYMBOLS": 10,
