@@ -1,0 +1,6 @@
+> The weights are stored in the following path and these types of files are present:
+> .onnx
+> .bias
+> .ts
+
+> https://huggingface.co/ai4bharat/indic-conformer-600m-multilingual/tree/main/assets
