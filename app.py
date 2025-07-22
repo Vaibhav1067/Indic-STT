@@ -43,7 +43,7 @@ LANGUAGE_NAME_TO_CODE = {
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 
-app = FastAPI(title="Multilingual STT API", description="IndicConformer-600M Multilingual ASR (RNNT)")
+app = FastAPI(title="Ava", description="Multilingual Streaming STT API")
 templates = Jinja2Templates(directory="templates")
 
 model = None

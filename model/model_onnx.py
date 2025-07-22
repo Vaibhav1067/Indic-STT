@@ -26,7 +26,7 @@ class AvaModel(PreTrainedModel):
         
         # Load model components
         self.models = {}
-        names = ['encoder', 'ctc_decoder', 'rnnt_decoder', 'joint_enc', 'joint_pred', 'joint_pre_net'] + [f'joint_post_net_{z}' for z in ['as', 'bn', 'brx', 'doi', 'gu', 'hi', 'kn', 'kok', 'ks', 'mai', 'ml', 'mni', 'mr', 'ne', 'or', 'pa', 'sa', 'sat', 'sd', 'ta', 'te', 'ur']]
+        names = ['encoder', 'rnnt_decoder', 'joint_enc', 'joint_pred', 'joint_pre_net'] + [f'joint_post_net_{z}' for z in ['as', 'bn', 'brx', 'doi', 'gu', 'hi', 'kn', 'kok', 'ks', 'mai', 'ml', 'mni', 'mr', 'ne', 'or', 'pa', 'sa', 'sat', 'sd', 'ta', 'te', 'ur']]
         self.models = {}
         self.d = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
         self.models['preprocessor'] = torch.jit.load(f'{config.ts_folder}/assets/preprocessor.ts', map_location=self.d)
@@ -45,10 +45,8 @@ class AvaModel(PreTrainedModel):
         with open(f'{config.ts_folder}/assets/language_masks.json') as reader:
             self.language_masks = json.load(reader)
     
-    def forward(self, wav, lang, decoding='ctc'):
+    def forward(self, wav, lang, decoding='rnnt'):
         encoder_outputs, encoded_lengths = self.encode(wav)
-        if decoding == 'ctc':
-            return self._ctc_decode(encoder_outputs, encoded_lengths, lang)
         if decoding == 'rnnt':
             return self._rnnt_decode(encoder_outputs, encoded_lengths, lang)
 
@@ -57,18 +55,6 @@ class AvaModel(PreTrainedModel):
         audio_signal, length = self.models['preprocessor'](input_signal=wav.to(self.d), length=torch.tensor([wav.shape[-1]]).to(self.d))
         outputs, encoded_lengths = self.models['encoder'].run(['outputs', 'encoded_lengths'], {'audio_signal': audio_signal.cpu().numpy(), 'length': length.cpu().numpy()})
         return outputs, encoded_lengths
-    
-    def _ctc_decode(self, encoder_outputs, encoded_lengths, lang):
-        logprobs = self.models['ctc_decoder'].run(['logprobs'], {'encoder_output': encoder_outputs})[0]
-        logprobs = torch.from_numpy(logprobs[:, :, self.language_masks[lang]]).log_softmax(dim=-1)
-
-        # currently no batching
-        indices = torch.argmax(logprobs[0],dim=-1)
-        collapsed_indices = torch.unique_consecutive(indices, dim=-1)
-
-        hyp = ''.join([self.vocab[lang][x] for x in collapsed_indices if x != self.config.BLANK_ID]).replace('▁',' ').strip()
-        del logprobs, indices, collapsed_indices
-        return hyp
     
     def _rnnt_decode(self, encoder_outputs, encoded_lengths, lang):    
         joint_enc = self.models['joint_enc'].run(['output'], {'input': encoder_outputs.transpose(0, 2, 1)})[0]
