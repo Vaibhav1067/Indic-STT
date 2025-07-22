@@ -56,9 +56,6 @@ async def load_model():
     import sys
     model_path = os.path.abspath("model")
 
-    if not os.path.exists(model_path):
-        raise FileNotFoundError(f"Model directory not found: {model_path}")
-
     try:
         sys.path.insert(0, model_path)
         from model_onnx import IndicASRModel, IndicASRConfig
@@ -67,21 +64,8 @@ async def load_model():
         model = IndicASRModel(config)
         model = model.to(device).eval().float()
 
-        print(f"Model loaded on {device}")
-
     except Exception as e:
-        print(f"Local loading failed: {e}")
-        print("Trying fallback...")
-        try:
-            model = AutoModel.from_pretrained(
-                "ai4bharat/indic-conformer-600m-multilingual",
-                trust_remote_code=True,
-                torch_dtype=torch.float32
-            ).to(device)
-            model.eval()
-            print("Fallback successful")
-        except Exception as fallback_error:
-            raise fallback_error
+        print(f"Local model loading failed: {e}")
 
 def transcribe_audio(audio_path: str, language_name: str) -> str:
     lang_code = LANGUAGE_NAME_TO_CODE[language_name]
